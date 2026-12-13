@@ -1,0 +1,24 @@
+# Run from the repo root:  PYTHONPATH=examples prompttest run examples/example.yaml
+provider: py:helpers:fake_model
+
+prompts:
+  geo: "Answer briefly: what is the capital of {{country}}?"
+  sentiment: |
+    Classify the sentiment of this review as JSON with keys "sentiment" and "score":
+    {{review}}
+
+tests:
+  - name: capital of France
+    prompt: geo
+    vars: { country: France }
+    assert:
+      - { type: contains, value: Paris }
+      - { type: max_words, value: 20 }
+      - { type: python, value: "helpers:no_apology" }
+
+  - name: sentiment is structured JSON
+    prompt: sentiment
+    vars: { review: "I loved it!" }
+    assert:
+      - { type: json_valid }
+      - { type: json_field, path: sentiment, value: positive }
